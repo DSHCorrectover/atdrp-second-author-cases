@@ -166,7 +166,9 @@
      },
      "claim": {
       "line_ids": [
-       "li_a"
+       "li_a",
+       "li_b",
+       "li_c"
       ],
       "ground": "amount",
       "statement": "Order-level refund of 100 against a 300 order; payer claims the remaining lines are unaffected."
@@ -199,7 +201,7 @@
      }
     ]
    },
-   "note": "Second-author: order-level refund 100 over three equal 100 lines moots one line's worth only. Disagreement watch: which line absorbs the allocation is unspecified \u2014 provider may differ; a reading to compare, not a failure."
+   "note": "Second-author: order-level refund 100 over three equal 100 lines moots one line's worth only. Disagreement watch: which line absorbs the allocation is unspecified \u2014 provider may differ; a reading to compare, not a failure. Run-2 fix: claim line_ids now covers the whole order (previous anchor claimed only li_a, so the checker correctly decided just that line)."
   },
   {
    "id": "S3",
