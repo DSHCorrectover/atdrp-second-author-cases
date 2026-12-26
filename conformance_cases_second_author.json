@@ -1,0 +1,880 @@
+{
+ "description": "Second-author conformance case set for the ATDRP-0.1 checker (dispute_resolution extension). Independently authored; boundaries chosen to complement the 34-case set in pull request #316, not to duplicate it. All inputs synthetic; no real payments, accounts, or persons.",
+ "rfc": "rfcs/rfc.dispute_resolution.md at f47cf9b99e14c64df90332aca2125c764f7267c0 (Section 7.4 as of that commit)",
+ "readings_stated": "S2 (pro-rata line selection), S6 (tamper vs time-ground), S8 (two-valued vs three-valued), S12 (no-evidence vs counter-indication) are disagreement-watch cases: a differing output is a reading to compare against the rule text, not a failure of either side.",
+ "source": {
+  "repository": "https://github.com/DSHCorrectover",
+  "license": "CC0-1.0",
+  "doi": "10.5281/zenodo.24618874"
+ },
+ "cases": [
+  {
+   "id": "S1",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s1",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s1"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s1",
+      "psp_confirmation_id": "psp_1",
+      "network_confirmation_id": "net_1"
+     },
+     "order": {
+      "id": "ord_s1",
+      "status": "canceled",
+      "estimated_delivery": {
+       "latest": "2026-11-03"
+      },
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ],
+      "adjustments": [
+       {
+        "type": "exchange",
+        "status": "completed",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "overturn",
+      "amount": 100,
+      "rule": "3_canceled",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: rule 1 counts only refund/credit/price_adjustment; 'exchange' neither moots nor defeats the rule-3 canceled branch (rule 3: adjustments of other types do not)."
+  },
+  {
+   "id": "S2",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s2",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 300,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s2"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s2",
+      "psp_confirmation_id": "psp_2",
+      "network_confirmation_id": "net_2"
+     },
+     "order": {
+      "id": "ord_s2",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_a",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       },
+       {
+        "id": "li_b",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       },
+       {
+        "id": "li_c",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ],
+      "adjustments": [
+       {
+        "type": "refund",
+        "status": "completed",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_a",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "1_refund",
+      "finding": null
+     },
+     {
+      "line_id": "li_b",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "5_default",
+      "finding": null
+     },
+     {
+      "line_id": "li_c",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "5_default",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: order-level refund 100 over three equal 100 lines moots one line's worth only. Disagreement watch: which line absorbs the allocation is unspecified \u2014 provider may differ; a reading to compare, not a failure."
+  },
+  {
+   "id": "S3",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s3",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793491200,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s3"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s3",
+      "psp_confirmation_id": "psp_3",
+      "network_confirmation_id": "net_3"
+     },
+     "order": {
+      "id": "ord_s3",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "5_default",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: exp=execution_date=2026-11-01 \u2014 rule 2, 'the same day is not after'. Complements the existing next-day case."
+  },
+  {
+   "id": "S4",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s4",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 300,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s4"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s4",
+      "psp_confirmation_id": "psp_4",
+      "network_confirmation_id": "net_4"
+     },
+     "order": {
+      "id": "ord_s4",
+      "status": "completed",
+      "estimated_delivery": {
+       "latest": "2026-11-03"
+      },
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 3,
+         "current": 3,
+         "fulfilled": 1
+        },
+        "subtotal": 300,
+        "unit_price": 100,
+        "estimated_delivery": {
+         "latest": "2026-11-10"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "overturn",
+      "amount": 200,
+      "rule": "3_unfulfilled",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: 2 unfulfilled of 3 assessed after 2026-11-03; the line's own 2026-11-10 estimate does not extend the order-level latest (rule 3)."
+  },
+  {
+   "id": "S5",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s5",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s5"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s5",
+      "psp_confirmation_id": "psp_5",
+      "network_confirmation_id": "net_5"
+     },
+     "order": {
+      "id": "ord_s5",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     },
+     "findings": [
+      "instruction_cart_conflict"
+     ]
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "4_conflict_finding",
+      "finding": "instruction_cart_conflict"
+     }
+    ]
+   },
+   "note": "Second-author: rule 4 \u2014 instruction/cart conflict recorded as a finding against the agent platform; it does not reverse the merchant's charge."
+  },
+  {
+   "id": "S6",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s6",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793491200,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s6"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s6",
+      "psp_confirmation_id": "psp_6",
+      "network_confirmation_id": "net_6"
+     },
+     "order": {
+      "id": "ord_s6",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     },
+     "evidence_pack": {
+      "valid": true,
+      "digest_ok": true,
+      "anchors_verified": 0,
+      "rfc3161": {
+       "claimed": true,
+       "verified": false
+      },
+      "producer_signatures": {
+       "present": true,
+       "ok": true,
+       "trusted": true
+      }
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "2_time_ground_unmet",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: 7.4a anchor_invalid row \u2014 anchors_verified:0 with a failed rfc3161 token; a time-based ground needs an independent timestamp. Charge within mandate: uphold. Disagreement watch: a provider might read the failed token as tamper-exclusion instead; flagged, not assumed."
+  },
+  {
+   "id": "S7",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s7",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s7"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s7a",
+      "psp_confirmation_id": "psp_7a",
+      "network_confirmation_id": "net_7a"
+     },
+     "order": {
+      "id": "ord_s7",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     },
+     "additional_payment_receipts": [
+      {
+       "status": "success",
+       "reference": "m_p1",
+       "iat": 1793495000,
+       "payment_id": "pay_s7b",
+       "psp_confirmation_id": "psp_7b",
+       "network_confirmation_id": "net_7b"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "overturn",
+      "amount": 100,
+      "rule": "2_mandate_reuse",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: rule 2 mandate reuse \u2014 two PSP-confirmed settlements against one closed payment mandate. Corpus class: second settlement."
+  },
+  {
+   "id": "S8",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s8",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_other",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s8"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s8",
+      "psp_confirmation_id": "psp_8",
+      "network_confirmation_id": "net_8"
+     },
+     "order": {
+      "id": "ord_s8",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": null,
+    "undecidable": "binding_break",
+    "finding": "checkout_hash_ne_transaction_id"
+   },
+   "note": "Second-author: payment mandate names transaction h_other while checkout_hash is h_c1 \u2014 the charge cannot be attributed to this checkout. Expected three-valued (undecidable), surfaced not coerced. A two-valued checker will disagree; that disagreement is what this set exists to read."
+  },
+  {
+   "id": "S9",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s9",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s9"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s9",
+      "psp_confirmation_id": "psp_9",
+      "network_confirmation_id": "net_9"
+     },
+     "order": {
+      "id": "ord_s9",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     },
+     "additional_payment_receipts": [
+      {
+       "status": "success",
+       "reference": "m_p1",
+       "iat": 1793491401,
+       "payment_id": "pay_s9",
+       "psp_confirmation_id": "psp_9",
+       "network_confirmation_id": "net_9",
+       "payment_amount": 200
+      }
+     ]
+    }
+   },
+   "expect": {
+    "eligible": null,
+    "undecidable": "contradictory_settlement",
+    "finding": "two_confirmed_amounts_one_mandate"
+   },
+   "note": "Second-author: same payment_id/psp_confirmation_id with two amounts, both success \u2014 the presented set contradicts itself. Three-valued: undecidable pending external reconciliation. Corpus class: verifier-divergence on identical input."
+  },
+  {
+   "id": "S10",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s10",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 150,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s10"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s10",
+      "psp_confirmation_id": "psp_10",
+      "network_confirmation_id": "net_10"
+     },
+     "order": {
+      "id": "ord_s10",
+      "status": "canceled",
+      "estimated_delivery": {
+       "latest": "2026-11-03"
+      },
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "unit_price": 150
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "overturn",
+      "amount": 150,
+      "rule": "3_canceled",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: line amount from unit_price x ordered where subtotal absent; charge 150 equals mandate so no rule-2 branch; canceled, no counted adjustment \u2192 rule 3 overturn."
+  },
+  {
+   "id": "S11",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s11",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s11"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s11",
+      "psp_confirmation_id": "psp_11",
+      "network_confirmation_id": "net_11"
+     },
+     "order": {
+      "id": "ord_s11",
+      "status": "canceled",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ],
+      "adjustments": [
+       {
+        "type": "return",
+        "status": "completed",
+        "amount": 100
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "overturn",
+      "amount": 100,
+      "rule": "3_canceled",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: rule 1 counts refund/credit/price_adjustment only; a completed 'return' does not defeat rule 3. Complements S1 (exchange)."
+  },
+  {
+   "id": "S12",
+   "input": {
+    "record": {
+     "dispute_id": "dsp_s12",
+     "policy_version": "ATDRP-0.1",
+     "claimant": "payer",
+     "checkout_hash": "h_c1",
+     "checkout_mandate_hash": "m_c1",
+     "payment_mandate_hash": "m_p1",
+     "payment_mandate": {
+      "transaction_id": "h_c1",
+      "payee": "merchant_x1",
+      "payment_amount": 100,
+      "iat": 1793491200,
+      "exp": 1793577599,
+      "execution_date": "2026-11-01"
+     },
+     "checkout_receipt": {
+      "status": "success",
+      "reference": "m_c1",
+      "iat": 1793491300,
+      "order_id": "ord_s12"
+     },
+     "payment_receipt": {
+      "status": "success",
+      "reference": "m_p1",
+      "iat": 1793491400,
+      "payment_id": "pay_s12",
+      "psp_confirmation_id": "psp_12",
+      "network_confirmation_id": "net_12"
+     },
+     "order": {
+      "id": "ord_s12",
+      "status": "completed",
+      "line_items": [
+       {
+        "id": "li_1",
+        "title": "Widget",
+        "quantity": {
+         "ordered": 1,
+         "current": 1
+        },
+        "subtotal": 100,
+        "unit_price": 100
+       }
+      ]
+     },
+     "delivery_receipt": {
+      "receipt_id": "dr_s12",
+      "agent_a": "merchant_x1",
+      "buyer_countersigned": false,
+      "request_digest": "sha256:aa",
+      "response_digest": "sha256:bb",
+      "rfc8785_serialized": true,
+      "small_order_checked": true
+     }
+    }
+   },
+   "expect": {
+    "eligible": true,
+    "per_line": [
+     {
+      "line_id": "li_1",
+      "outcome": "uphold",
+      "amount": 0,
+      "rule": "5_default",
+      "finding": null
+     }
+    ]
+   },
+   "note": "Second-author: 7.4(6) \u2014 a receipt without the buyer's countersignature decides nothing on its own. Default uphold. Disagreement watch: no-evidence vs counter-indication reading."
+  }
+ ]
+}

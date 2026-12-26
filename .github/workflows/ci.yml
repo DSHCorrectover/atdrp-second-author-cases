@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          test -s conformance_cases_second_author.json
+          sha256sum -c manifest.sha256
+          python3 -c "import json; d=json.load(open('conformance_cases_second_author.json')); assert len(d['cases'])==12; print('12 cases OK')"
+          ! grep -qiE '\$[0-9]+|CVE-[0-9]' conformance_cases_second_author.json README.md
