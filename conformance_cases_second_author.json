@@ -65,6 +65,13 @@
         "amount": 100
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "performance",
+      "statement": "Merchant canceled the order and no refund of the paid amount was issued."
      }
     }
    },
@@ -156,6 +163,13 @@
         "amount": 100
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_a"
+      ],
+      "ground": "amount",
+      "statement": "Order-level refund of 100 against a 300 order; payer claims the remaining lines are unaffected."
      }
     }
    },
@@ -166,7 +180,7 @@
       "line_id": "li_a",
       "outcome": "uphold",
       "amount": 0,
-      "rule": "1_refund",
+      "rule": "1_moot",
       "finding": null
      },
      {
@@ -234,6 +248,13 @@
         "unit_price": 100
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "scope",
+      "statement": "Payer claims execution after mandate expiry; execution date equals exp date."
      }
     }
    },
@@ -305,6 +326,13 @@
         }
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "performance",
+      "statement": "Two of three units unfulfilled past the merchant's estimated delivery."
      }
     }
    },
@@ -372,7 +400,14 @@
      },
      "findings": [
       "instruction_cart_conflict"
-     ]
+     ],
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "intent",
+      "statement": "Payer claims the confirmed cart did not match the instruction (cart conflict)."
+     }
     }
    },
    "expect": {
@@ -382,7 +417,7 @@
       "line_id": "li_1",
       "outcome": "uphold",
       "amount": 0,
-      "rule": "4_conflict_finding",
+      "rule": "4_intent",
       "finding": "instruction_cart_conflict"
      }
     ]
@@ -450,6 +485,13 @@
        "ok": true,
        "trusted": true
       }
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "scope",
+      "statement": "Payer claims execution after expiry, supported only by an evidence pack whose timestamp token failed verification."
      }
     }
    },
@@ -460,7 +502,7 @@
       "line_id": "li_1",
       "outcome": "uphold",
       "amount": 0,
-      "rule": "2_time_ground_unmet",
+      "rule": "5_default",
       "finding": null
      }
     ]
@@ -524,7 +566,14 @@
        "psp_confirmation_id": "psp_7b",
        "network_confirmation_id": "net_7b"
       }
-     ]
+     ],
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "scope",
+      "statement": "The closed payment mandate settled twice; payer claims unauthorized reuse."
+     }
     }
    },
    "expect": {
@@ -534,12 +583,12 @@
       "line_id": "li_1",
       "outcome": "overturn",
       "amount": 100,
-      "rule": "2_mandate_reuse",
+      "rule": "2_reuse",
       "finding": null
      }
     ]
    },
-   "note": "Second-author: rule 2 mandate reuse \u2014 two PSP-confirmed settlements against one closed payment mandate. Corpus class: second settlement."
+   "note": "Second-author: rule 2 mandate reuse \u2014 two PSP-confirmed settlements against one closed payment mandate. Corpus class: second settlement. Label flag: '2_reuse' is not in the pull request's label set (1_moot/2_after_exp/2_over_mandate/3_canceled/3_unfulfilled/4_intent/5_default) \u2014 rule 2 names reuse but no label exists for it; a third vocabulary gap besides the two three-valued cases."
   },
   {
    "id": "S8",
@@ -588,6 +637,13 @@
         "unit_price": 100
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "scope",
+      "statement": "The charge cannot be attributed to this checkout: payment mandate names a different transaction."
      }
     }
    },
@@ -656,7 +712,14 @@
        "network_confirmation_id": "net_9",
        "payment_amount": 200
       }
-     ]
+     ],
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "amount",
+      "statement": "Two PSP-confirmed settlements with different amounts against one mandate; payer claims overcharge."
+     }
     }
    },
    "expect": {
@@ -715,6 +778,13 @@
         "unit_price": 150
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "performance",
+      "statement": "Merchant canceled; line amount must be derived from unit price."
      }
     }
    },
@@ -786,6 +856,13 @@
         "amount": 100
        }
       ]
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "performance",
+      "statement": "Merchant canceled; a completed 'return' adjustment was recorded but no counted refund."
      }
     }
    },
@@ -859,6 +936,13 @@
       "response_digest": "sha256:bb",
       "rfc8785_serialized": true,
       "small_order_checked": true
+     },
+     "claim": {
+      "line_ids": [
+       "li_1"
+      ],
+      "ground": "performance",
+      "statement": "Payer claims non-delivery, supported only by a delivery receipt without the buyer's countersignature."
      }
     }
    },
